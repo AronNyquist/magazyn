@@ -31,7 +31,6 @@ h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0;font-weight:800;lett
 .link{background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;min-height:44px;padding:0 4px;font-size:14px}
 main{max-width:900px;margin:0 auto;padding:12px 20px 40px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:24px;overflow:hidden;box-shadow:0 10px 30px #0000001a}
-@media(max-width:560px){.grid{grid-template-columns:minmax(0,1fr)}}
 .p{padding:20px 20px 18px;color:#fff;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:12px}
 .p.matcha{background:linear-gradient(160deg,var(--mat),var(--mat2))}
 .p.malina{background:linear-gradient(160deg,var(--mal),var(--mal2))}
@@ -54,6 +53,7 @@ main{max-width:900px;margin:0 auto;padding:12px 20px 40px}
 .matcha .wyd button,.matcha .q{color:var(--mat2)}.malina .wyd button,.malina .q{color:var(--mal2)}
 .wyd button:active{transform:scale(.96)}
 .cnt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#0002;border-radius:12px;padding:8px 4px;text-align:center}
+.cnt .cl{grid-column:1/-1;font-size:13px;opacity:.85;text-align:left;padding:0 6px}
 .cnt div{font-size:12px;line-height:1.25;opacity:.85}.cnt strong{display:block;font-size:20px;font-weight:700;opacity:1;font-variant-numeric:tabular-nums}
 .more{display:flex;gap:6px;flex-wrap:wrap}
 .more button{background:#ffffff26;border:1px solid #ffffff55;color:#fff;border-radius:12px;min-height:40px;padding:0 12px;cursor:pointer;font-size:14px;font-weight:500}
@@ -94,6 +94,37 @@ dialog input{background:var(--bg)}
 #toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,140px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;display:flex;gap:14px;align-items:center;transition:transform .25s;z-index:9;max-width:92vw}
 #toast.on{transform:translate(-50%,0)}
 #toast button{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline;cursor:pointer;min-height:36px}
+#histbtn{min-height:44px}
+#histv{display:none}
+body.hv .grid{display:none}
+body.hv #histv{display:block}
+body.hv h3{margin-top:8px}
+.foot{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+@media(max-width:560px){
+  #app{display:flex;flex-direction:column;height:100dvh}
+  header{padding:12px 14px 8px;align-items:center;flex-wrap:nowrap}
+  header h1{font-size:22px}
+  #sync span{display:none}
+  #histbtn{min-height:40px;padding:0 14px}
+  main{flex:1;min-height:0;padding:0 10px 10px;display:flex;flex-direction:column}
+  .grid{flex:1;border-radius:20px}
+  .p{padding:14px 12px;gap:8px;justify-content:space-between}
+  .p h2{font-size:16px;line-height:1.25}.p h2 small{font-size:13px}
+  .p svg.deco{width:84px;height:84px;right:-12px;top:0}
+  .big{flex-direction:column;align-items:flex-start;gap:0}
+  .big b{font-size:56px}.big span{font-size:13px}
+  .ni{padding:9px 10px}
+  .wyd{flex-direction:column}
+  .wyd .q{flex:none;width:100%;min-height:44px}
+  .wyd button{flex:none;min-height:48px}
+  .cnt{grid-template-columns:minmax(0,1fr);gap:1px;padding:6px 10px;text-align:left}
+  .cnt .cl{padding:0}
+  .cnt div{font-size:13px;display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+  .cnt strong{order:2;font-size:16px}
+  .more{flex-direction:column}
+  .more button{width:100%}
+  body.hv #app{height:auto}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -118,16 +149,21 @@ dialog input{background:var(--bg)}
   <h1>Magazyn kolagenów</h1>
   <div class="top">
     <div id="sync"><i></i><span>Łączenie…</span></div>
-    <button class="btn" id="inst" hidden>Zainstaluj aplikację</button>
-    <button class="btn dark" id="xls">Eksport do Excela</button>
+    <button class="btn" id="histbtn">Historia</button>
   </div>
 </header>
 <main>
   <div class="grid" id="cards"></div>
-  <h3>Historia ruchów</h3>
-  <div class="hist" id="hist"><div class="empty">Ładowanie…</div></div>
-  <button class="link" id="showall" hidden>Pokaż wszystko</button>
-  <p class="note">Stan liczony jest z historii ruchów i synchronizuje się na wszystkich urządzeniach. Zalogowano jako <span id="who"></span> · <button class="link" id="logout">Wyloguj</button></p>
+  <section id="histv">
+    <h3>Historia ruchów</h3>
+    <div class="hist" id="hist"><div class="empty">Ładowanie…</div></div>
+    <button class="link" id="showall" hidden>Pokaż wszystko</button>
+    <div class="foot">
+      <button class="btn dark" id="xls">Eksport do Excela</button>
+      <button class="btn" id="inst" hidden>Zainstaluj aplikację</button>
+    </div>
+    <p class="note">Stan liczony jest z historii ruchów i synchronizuje się na wszystkich urządzeniach. Zalogowano jako <span id="who"></span> · <button class="link" id="logout">Wyloguj</button></p>
+  </section>
 </main>
 </div>
 
@@ -176,7 +212,8 @@ $('cards').innerHTML=Object.entries(P).map(([k,p])=>`
     <button data-a="wyd" data-p="${k}">Wydaj</button>
   </div>
   <div class="cnt">
-    <div><strong id="d-${k}">0</strong>wydane dziś</div>
+    <span class="cl">Wydane</span>
+    <div><strong id="d-${k}">0</strong>dziś</div>
     <div><strong id="m-${k}">0</strong>w tym miesiącu</div>
     <div><strong id="a-${k}">0</strong>łącznie</div>
   </div>
@@ -310,6 +347,9 @@ document.addEventListener('click',e=>{
 });
 $('tundo').addEventListener('click',()=>{if(lastId){const id=lastId;lastId=null;$('toast').classList.remove('on');del(id)}});
 $('showall').addEventListener('click',()=>{showAll=true;render()});
+function applyView(){const hv=location.hash==='#historia';document.body.classList.toggle('hv',hv);$('histbtn').textContent=hv?'← Wróć':'Historia';scrollTo(0,0)}
+$('histbtn').addEventListener('click',()=>{if(location.hash==='#historia')history.back();else location.hash='historia'});
+addEventListener('hashchange',applyView);applyView();
 
 /* ---- logowanie ---- */
 $('lform').addEventListener('submit',async e=>{
