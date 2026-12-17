@@ -107,22 +107,23 @@ body.hv h3{margin-top:8px}
   #sync span{display:none}
   #histbtn{min-height:40px;padding:0 14px}
   main{flex:1;min-height:0;padding:0 10px 10px;display:flex;flex-direction:column}
-  .grid{flex:1;border-radius:20px}
-  .p{padding:14px 12px;gap:8px;justify-content:space-between}
-  .p h2{font-size:16px;line-height:1.25}.p h2 small{font-size:13px}
-  .p svg.deco{width:84px;height:84px;right:-12px;top:0}
-  .big{flex-direction:column;align-items:flex-start;gap:0}
-  .big b{font-size:56px}.big span{font-size:13px}
-  .ni{padding:9px 10px}
-  .wyd{flex-direction:column}
-  .wyd .q{flex:none;width:100%;min-height:44px}
-  .wyd button{flex:none;min-height:48px}
-  .cnt{grid-template-columns:minmax(0,1fr);gap:1px;padding:6px 10px;text-align:left}
-  .cnt .cl{padding:0}
-  .cnt div{font-size:13px;display:flex;justify-content:space-between;align-items:baseline;gap:6px}
-  .cnt strong{order:2;font-size:16px}
-  .more{flex-direction:column}
-  .more button{width:100%}
+  .grid{flex:1;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr 1fr;border-radius:20px}
+  .p{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"h h" "big ni" "wyd wyd" "cnt cnt" "more more";align-content:space-between;column-gap:14px;row-gap:8px;padding:12px 14px}
+  .p h2{grid-area:h;font-size:17px;line-height:1.2}.p h2 small{display:inline;font-size:13px;margin-left:6px}
+  .p svg.deco{width:80px;height:80px;right:-10px;top:-6px}
+  .big{grid-area:big;gap:6px}
+  .big b{font-size:48px}.big span{font-size:13px}
+  .low{position:absolute;top:13px;right:64px;font-size:12px;padding:2px 8px}
+  .ni{grid-area:ni;align-self:center;padding:9px 10px}
+  .wyd{grid-area:wyd}
+  .wyd .q{flex:0 0 76px;min-height:46px}
+  .wyd button{min-height:46px}
+  .cnt{grid-area:cnt;grid-template-columns:auto repeat(3,minmax(0,1fr));align-items:baseline;gap:6px;padding:6px 10px}
+  .cnt .cl{grid-column:auto;padding:0}
+  .cnt div{font-size:13px;display:flex;justify-content:center;align-items:baseline;gap:5px;white-space:nowrap}
+  .cnt strong{font-size:16px}
+  .more{grid-area:more;flex-wrap:nowrap}
+  .more button{flex:1;padding:0 8px}
   body.hv #app{height:auto}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -214,7 +215,7 @@ $('cards').innerHTML=Object.entries(P).map(([k,p])=>`
   <div class="cnt">
     <span class="cl">Wydane</span>
     <div><strong id="d-${k}">0</strong>dziś</div>
-    <div><strong id="m-${k}">0</strong>w tym miesiącu</div>
+    <div><strong id="m-${k}">0</strong>w miesiącu</div>
     <div><strong id="a-${k}">0</strong>łącznie</div>
   </div>
   <div class="more">
