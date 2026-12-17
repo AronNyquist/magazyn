@@ -107,7 +107,7 @@ body.hv h3{margin-top:8px}
   #sync span{display:none}
   #histbtn{min-height:40px;padding:0 14px}
   main{flex:1;min-height:0;padding:0 10px 10px;display:flex;flex-direction:column}
-  .grid{flex:1;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr 1fr;border-radius:20px}
+  .grid{flex:1;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);border-radius:20px}
   .p{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"h h" "big ni" "wyd wyd" "cnt cnt" "more more";align-content:space-between;column-gap:14px;row-gap:8px;padding:12px 14px}
   .p h2{grid-area:h;font-size:17px;line-height:1.2}.p h2 small{display:inline;font-size:13px;margin-left:6px}
   .p svg.deco{width:80px;height:80px;right:-10px;top:-6px}
@@ -252,7 +252,15 @@ function render(){
       <div class="t">${esc(T[m.t]||m.t)} · ${esc(p.name)}<small>${esc(when)}${m.note?' · '+esc(m.note):''}</small></div>
       <span class="d ${d<0?'neg':'pos'}">${d>0?'+':''}${d}</span>
       <span class="acts"><button data-edit="${esc(m.id)}" aria-label="Edytuj notatkę">Notatka</button><button data-del="${esc(m.id)}" aria-label="Usuń wpis">Usuń</button></span></div>`}).join(''):'<div class="empty">Brak ruchów. Zacznij od „Popraw stan”, żeby wpisać obecny stan magazynu.</div>';
+  fit();
 }
+function fit(){
+  const ps=[...document.querySelectorAll('.p')];ps.forEach(p=>p.style.zoom='');
+  if(innerWidth>560||document.body.classList.contains('hv')||$('app').hidden)return;
+  let z=1;for(const p of ps){const r=p.clientHeight/p.scrollHeight;if(r<z)z=r}
+  if(z<1)ps.forEach(p=>p.style.zoom=Math.max(.55,z*.97).toFixed(3));
+}
+addEventListener('resize',fit);document.fonts?.ready.then(fit);
 function setSync(cls,txt){$('sync').className=cls;$('sync').querySelector('span').textContent=txt}
 
 let lastId=null,tt;
@@ -286,7 +294,7 @@ function subscribe(){
     });
 }
 async function start(){
-  $('login').hidden=true;$('app').hidden=false;
+  $('login').hidden=true;$('app').hidden=false;fit();
   const {data:{user}}=await sb.auth.getUser();
   $('who').textContent=user?.email||'';
   setSync('','Łączenie…');
@@ -348,7 +356,7 @@ document.addEventListener('click',e=>{
 });
 $('tundo').addEventListener('click',()=>{if(lastId){const id=lastId;lastId=null;$('toast').classList.remove('on');del(id)}});
 $('showall').addEventListener('click',()=>{showAll=true;render()});
-function applyView(){const hv=location.hash==='#historia';document.body.classList.toggle('hv',hv);$('histbtn').textContent=hv?'← Wróć':'Historia';scrollTo(0,0)}
+function applyView(){const hv=location.hash==='#historia';document.body.classList.toggle('hv',hv);$('histbtn').textContent=hv?'← Wróć':'Historia';scrollTo(0,0);fit()}
 $('histbtn').addEventListener('click',()=>{if(location.hash==='#historia')history.back();else location.hash='historia'});
 addEventListener('hashchange',applyView);applyView();
 
