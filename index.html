@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Magazyn kolagenów</title>
+<meta name="theme-color" content="#5d8a2f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Magazyn">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f1,#121412);--ink:light-dark(#18201a,#eef0ea);--mute:light-dark(#66706a,#9aa39c);--line:light-dark(#e2e2da,#262b27);--card:light-dark(#fff,#1a1d1a);
+--mat:#5d8a2f;--mat2:#3f6420;--mal:#c2185b;--mal2:#8e0f40}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+[hidden]{display:none!important}
+header{max-width:900px;margin:0 auto;padding:28px 20px 8px;display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}
+#sync{font-size:14px;color:var(--mute);display:flex;align-items:center;gap:8px}
+#sync i{width:9px;height:9px;border-radius:50%;background:#bbb;display:inline-block}
+#sync.ok i{background:#3fae4f}#sync.err i{background:#d33}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.btn{border:1px solid var(--mute);background:transparent;border-radius:14px;min-height:44px;padding:0 16px;cursor:pointer;font-weight:600}
+.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:disabled{opacity:.6;cursor:wait}
+.link{background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;min-height:44px;padding:0 4px;font-size:14px}
+main{max-width:900px;margin:0 auto;padding:12px 20px 40px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:24px;overflow:hidden;box-shadow:0 10px 30px #0000001a}
+@media(max-width:560px){.grid{grid-template-columns:minmax(0,1fr)}}
+.p{padding:20px 20px 18px;color:#fff;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:12px}
+.p.matcha{background:linear-gradient(160deg,var(--mat),var(--mat2))}
+.p.malina{background:linear-gradient(160deg,var(--mal),var(--mal2))}
+.p svg.deco{position:absolute;right:-18px;top:-4px;width:130px;height:130px;opacity:.16;pointer-events:none}
+.p h2{margin:0;font-size:19px;font-weight:600;position:relative}
+.p h2 small{display:block;font-size:14px;font-weight:400;opacity:.8}
+.big{display:flex;align-items:baseline;gap:10px;position:relative}
+.big b{font-size:clamp(48px,8vw,68px);line-height:.9;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums;transition:transform .2s}
+.big b.bump{transform:scale(1.06)}
+.big span{font-size:15px;opacity:.85}
+.low{display:none;background:#fff;color:#a40e3e;font-size:13px;font-weight:600;padding:3px 10px;border-radius:20px;align-self:flex-start}
+.p.islow .low{display:inline-block}
+.p.matcha .low{color:var(--mat2)}
+.ni{width:100%;font-size:16px;padding:10px 14px;border-radius:12px;border:1px solid #ffffff66;background:#ffffff1f;color:#fff}
+.ni::placeholder{color:#ffffffb3}
+.ni:focus{background:#ffffff2e}
+.wyd{display:flex;gap:8px}
+.wyd button{flex:1;min-height:50px;border:0;border-radius:14px;background:#fff;font-size:17px;font-weight:700;cursor:pointer;transition:transform .1s;box-shadow:0 6px 18px #0002}
+.wyd .q{flex:0 0 80px;min-height:50px;border:0;border-radius:14px;background:#ffffffe0;font-size:20px;font-weight:700;text-align:center;padding:0 6px}
+.matcha .wyd button,.matcha .q{color:var(--mat2)}.malina .wyd button,.malina .q{color:var(--mal2)}
+.wyd button:active{transform:scale(.96)}
+.cnt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#0002;border-radius:12px;padding:8px 4px;text-align:center}
+.cnt div{font-size:12px;line-height:1.25;opacity:.85}.cnt strong{display:block;font-size:20px;font-weight:700;opacity:1;font-variant-numeric:tabular-nums}
+.more{display:flex;gap:6px;flex-wrap:wrap}
+.more button{background:#ffffff26;border:1px solid #ffffff55;color:#fff;border-radius:12px;min-height:40px;padding:0 12px;cursor:pointer;font-size:14px;font-weight:500}
+.more button:hover{background:#ffffff3d}
+button:focus-visible,input:focus-visible{outline:3px solid #ffbf3c;outline-offset:2px}
+h3{font-size:20px;margin:28px 0 10px;font-weight:700}
+.hist{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.row{display:grid;grid-template-columns:12px 1fr auto auto;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.dot{width:12px;height:12px;border-radius:50%}
+.row .t{font-size:15px}.row .t small{display:block;color:var(--mute);font-size:13px}
+.row .d{font-weight:700;font-variant-numeric:tabular-nums;font-size:18px}
+.row .d.neg{color:light-dark(#b3261e,#ff8a80)}.row .d.pos{color:light-dark(#2e7d32,#8bd88f)}
+.acts{display:flex;gap:6px}
+.row button{border:1px solid var(--line);background:transparent;border-radius:12px;min-height:40px;padding:0 12px;cursor:pointer;font-size:14px;color:var(--mute)}
+.row button:hover{color:var(--ink);border-color:var(--mute)}
+@media(max-width:480px){.row{grid-template-columns:12px 1fr auto}.row .acts{grid-column:2/-1}}
+.empty{padding:22px 16px;color:var(--mute);text-align:center}
+#showall{margin-top:10px}
+.note{font-size:13px;color:var(--mute);margin-top:18px}
+#login{max-width:400px;margin:8vh auto 0;padding:0 20px}
+#login .logo{width:72px;height:72px;border-radius:18px;display:block;margin-bottom:18px}
+#login h1{margin-bottom:6px}
+#login p{color:var(--mute);margin:0 0 20px}
+#login label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
+#login input,dialog input{width:100%;font-size:18px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+#login .btn{width:100%;margin-top:20px;min-height:52px;font-size:17px}
+#lerr{color:light-dark(#b3261e,#ff8a80);min-height:24px;margin-top:10px;font-size:15px}
+dialog{border:0;border-radius:22px;padding:24px;width:min(92vw,380px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0005}
+dialog::backdrop{background:#0007}
+dialog h4{margin:0 0 6px;font-size:21px}
+dialog p{margin:0 0 14px;color:var(--mute);font-size:15px}
+dialog label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+dialog input{background:var(--bg)}
+.dbtn{display:flex;gap:10px;margin-top:18px}
+.dbtn button{flex:1;min-height:48px;border-radius:14px;border:1px solid var(--line);background:transparent;cursor:pointer;font-weight:600}
+.dbtn button[type=submit]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,140px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;display:flex;gap:14px;align-items:center;transition:transform .25s;z-index:9;max-width:92vw}
+#toast.on{transform:translate(-50%,0)}
+#toast button{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline;cursor:pointer;min-height:36px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<section id="login" hidden>
+  <img class="logo" src="icon-192.png" alt="">
+  <h1>Magazyn kolagenów</h1>
+  <p>Zaloguj się, żeby zobaczyć stan magazynu.</p>
+  <form id="lform">
+    <label for="lemail">E-mail</label>
+    <input id="lemail" type="email" autocomplete="username" required>
+    <label for="lpass">Hasło</label>
+    <input id="lpass" type="password" autocomplete="current-password" required>
+    <button class="btn dark" type="submit" id="lbtn">Zaloguj</button>
+    <div id="lerr" role="alert"></div>
+  </form>
+</section>
+
+<div id="app" hidden>
+<header>
+  <h1>Magazyn kolagenów</h1>
+  <div class="top">
+    <div id="sync"><i></i><span>Łączenie…</span></div>
+    <button class="btn" id="inst" hidden>Zainstaluj aplikację</button>
+    <button class="btn dark" id="xls">Eksport do Excela</button>
+  </div>
+</header>
+<main>
+  <div class="grid" id="cards"></div>
+  <h3>Historia ruchów</h3>
+  <div class="hist" id="hist"><div class="empty">Ładowanie…</div></div>
+  <button class="link" id="showall" hidden>Pokaż wszystko</button>
+  <p class="note">Stan liczony jest z historii ruchów i synchronizuje się na wszystkich urządzeniach. Zalogowano jako <span id="who"></span> · <button class="link" id="logout">Wyloguj</button></p>
+</main>
+</div>
+
+<dialog id="dlg">
+  <form method="dialog" id="dform">
+    <h4 id="dtitle"></h4>
+    <p id="dsub"></p>
+    <label for="dnum" id="dlab">Ilość</label>
+    <input id="dnum" type="number" inputmode="numeric" min="0" step="1" required>
+    <label for="dnote">Notatka (opcjonalnie)</label>
+    <input id="dnote" type="text" maxlength="120" placeholder="Notatka...">
+    <div class="dbtn"><button type="button" id="dcancel">Anuluj</button><button type="submit">Zapisz</button></div>
+  </form>
+</dialog>
+<div id="toast"><span id="tmsg"></span><button id="tundo">Cofnij</button></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+{
+const SUPABASE_URL='https://pdodngwbdjyxhrwhkwka.supabase.co';
+const SUPABASE_KEY='sb_publishable_i2Eczy5MLzfi3JKL3UCGyw_58YAoMyw'; // klucz publiczny – dostęp chroni logowanie + RLS
+
+const P={
+  matcha:{name:'Kolagen Matcha',sub:'zielona herbata',c:'#5d8a2f'},
+  malina:{name:'Kolagen Malina',sub:'bez kofeiny',c:'#c2185b'}
+};
+const LOW=5;
+const T={wyd:'Wydanie',dost:'Dostawa',kor:'Korekta stanu'};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let moves=[],showAll=false,ready=false,chan=null;
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const leaf=`<svg class="deco" viewBox="0 0 100 100"><path fill="#fff" d="M50 5C20 25 15 70 50 95 85 70 80 25 50 5Zm0 10v75" /><path d="M50 15v75M50 40l-15-10M50 55l18-12M50 70l-14-9" stroke="#000" stroke-opacity=".25" stroke-width="2" fill="none"/></svg>`;
+const berry=`<svg class="deco" viewBox="0 0 100 100"><g fill="#fff" stroke="#000" stroke-opacity=".22" stroke-width="1.5">${[[38,36],[50,35],[62,36],[32,47],[44,47],[56,47],[68,47],[32,58],[44,58],[56,58],[68,58],[38,69],[50,69],[62,69],[44,79],[56,79],[50,88]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7"/>`).join('')}</g><path fill="#fff" d="M50 31 34 22l11 1-4-11 9 8 9-8-4 11 11-1Z"/><path d="M50 20V6" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`;
+
+$('cards').innerHTML=Object.entries(P).map(([k,p])=>`
+<section class="p ${k}" id="c-${k}">
+  ${k==='matcha'?leaf:berry}
+  <h2>${p.name}<small>${p.sub}</small></h2>
+  <div class="big"><b id="s-${k}">–</b><span>szt. na stanie</span></div>
+  <span class="low">Niski stan</span>
+  <input class="ni" id="n-${k}" type="text" maxlength="120" autocomplete="off" placeholder="Notatka..." aria-label="Notatka do wydania: ${p.name}">
+  <div class="wyd">
+    <input class="q" id="q-${k}" type="number" inputmode="numeric" min="1" step="1" value="1" aria-label="Liczba sztuk do wydania: ${p.name}">
+    <button data-a="wyd" data-p="${k}">Wydaj</button>
+  </div>
+  <div class="cnt">
+    <div><strong id="d-${k}">0</strong>wydane dziś</div>
+    <div><strong id="m-${k}">0</strong>w tym miesiącu</div>
+    <div><strong id="a-${k}">0</strong>łącznie</div>
+  </div>
+  <div class="more">
+    <button data-a="dost" data-p="${k}">+ Przyjmij dostawę</button>
+    <button data-a="kor" data-p="${k}">Popraw stan</button>
+  </div>
+</section>`).join('');
+
+function stock(k){return moves.filter(m=>m.p===k).reduce((s,m)=>s+(m.d|0),0)}
+function sod(){const d=new Date();d.setHours(0,0,0,0);return d.getTime()}
+function som(){const d=new Date();return new Date(d.getFullYear(),d.getMonth(),1).getTime()}
+const prev={};
+function render(){
+  const t0=sod(),m0=som();
+  for(const k in P){
+    const s=stock(k),w=moves.filter(m=>m.p===k&&m.t==='wyd');
+    const el=$('s-'+k);
+    if(ready&&prev[k]!==undefined&&prev[k]!==s){el.classList.add('bump');setTimeout(()=>el.classList.remove('bump'),200)}
+    prev[k]=s;
+    el.textContent=ready?s:'–';
+    $('c-'+k).classList.toggle('islow',ready&&s<=LOW);
+    const sum=a=>a.reduce((x,m)=>x-(m.d|0),0);
+    $('d-'+k).textContent=sum(w.filter(m=>m.at>=t0));
+    $('m-'+k).textContent=sum(w.filter(m=>m.at>=m0));
+    $('a-'+k).textContent=sum(w);
+  }
+  const list=[...moves].sort((a,b)=>b.at-a.at);
+  const shown=showAll?list:list.slice(0,15);
+  $('showall').hidden=list.length<=15||showAll;
+  $('hist').innerHTML=!ready?'<div class="empty">Ładowanie…</div>':shown.length?shown.map(m=>{
+    const p=P[m.p]||{name:m.p,c:'#888'},d=m.d|0;
+    const when=new Date(m.at).toLocaleString('pl-PL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+    return `<div class="row"><span class="dot" style="background:${p.c}"></span>
+      <div class="t">${esc(T[m.t]||m.t)} · ${esc(p.name)}<small>${esc(when)}${m.note?' · '+esc(m.note):''}</small></div>
+      <span class="d ${d<0?'neg':'pos'}">${d>0?'+':''}${d}</span>
+      <span class="acts"><button data-edit="${esc(m.id)}" aria-label="Edytuj notatkę">Notatka</button><button data-del="${esc(m.id)}" aria-label="Usuń wpis">Usuń</button></span></div>`}).join(''):'<div class="empty">Brak ruchów. Zacznij od „Popraw stan”, żeby wpisać obecny stan magazynu.</div>';
+}
+function setSync(cls,txt){$('sync').className=cls;$('sync').querySelector('span').textContent=txt}
+
+let lastId=null,tt;
+function toast(msg,id){
+  $('tmsg').textContent=msg;lastId=id||null;$('tundo').hidden=!id;
+  $('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),5000);
+}
+
+/* ---- baza ---- */
+async function loadAll(){
+  const all=[];let from=0;
+  for(;;){
+    const {data,error}=await sb.from('moves').select('id,p,t,d,note,at').order('at').range(from,from+999);
+    if(error)throw error;
+    all.push(...data);if(data.length<1000)break;from+=1000;
+  }
+  moves=all.map(m=>({...m,at:Number(m.at)}));ready=true;render();
+}
+function upsertLocal(m){m={...m,at:Number(m.at)};const i=moves.findIndex(x=>x.id===m.id);if(i<0)moves.push(m);else moves[i]=m}
+function subscribe(){
+  if(chan)sb.removeChannel(chan);
+  chan=sb.channel('moves-live')
+    .on('postgres_changes',{event:'*',schema:'public',table:'moves'},ev=>{
+      if(ev.eventType==='DELETE')moves=moves.filter(m=>m.id!==ev.old.id);
+      else upsertLocal(ev.new);
+      render();
+    })
+    .subscribe(st=>{
+      if(st==='SUBSCRIBED'){setSync('ok','Zsynchronizowano');loadAll().catch(()=>{})}
+      else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED')setSync('err','Brak połączenia – ponawiam…');
+    });
+}
+async function start(){
+  $('login').hidden=true;$('app').hidden=false;
+  const {data:{user}}=await sb.auth.getUser();
+  $('who').textContent=user?.email||'';
+  setSync('','Łączenie…');
+  try{await loadAll()}catch(e){setSync('err','Błąd wczytywania: '+(e.message||''))}
+  subscribe();
+}
+function showLogin(){$('app').hidden=true;$('login').hidden=false;$('lemail').focus()}
+
+async function add(p,t,d,note){
+  if(!d)return false;
+  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  const row={id,p,t,d,at:Date.now()};if(note)row.note=note;
+  moves.push(row);render();
+  const {error}=await sb.from('moves').insert(row);
+  if(error){moves=moves.filter(m=>m.id!==id);render();toast('Nie zapisano: '+error.message);return false}
+  toast(`${T[t]}: ${P[p].name} ${d>0?'+':''}${d}${note?' · '+note:''}`,id);return true;
+}
+async function del(id){
+  const old=moves;moves=moves.filter(m=>m.id!==id);render();
+  const {error}=await sb.from('moves').delete().eq('id',id);
+  if(error){moves=old;render();toast('Nie usunięto: '+error.message)}else toast('Usunięto wpis');
+}
+async function setNote(id,note){
+  const m=moves.find(x=>x.id===id);if(!m)return;
+  const old=m.note;m.note=note;render();
+  const {error}=await sb.from('moves').update({note:note||null}).eq('id',id);
+  if(error){m.note=old;render();toast('Nie zapisano: '+error.message)}else toast('Zapisano notatkę');
+}
+
+/* ---- okno dialogowe ---- */
+let dmode=null;
+function openDlg(a,p,id){
+  const isN=a==='note',mv=isN?moves.find(x=>x.id===id):null;if(isN&&!mv)return;
+  dmode={a,p,id};
+  const nm=P[isN?mv.p:p]?.name||'';
+  $('dtitle').textContent={dost:'Przyjmij dostawę',kor:'Popraw stan',note:'Notatka do wpisu'}[a];
+  $('dnum').hidden=$('dlab').hidden=isN;$('dnum').required=!isN;
+  $('dsub').textContent=a==='kor'?`${nm} · teraz w systemie: ${stock(p)} szt. Wpisz, ile faktycznie jest na półce.`:nm;
+  $('dlab').textContent=a==='kor'?'Faktyczny stan (szt.)':'Ilość (szt.)';
+  $('dnum').value=a==='kor'?stock(p):'';$('dnote').value=isN?(mv.note||''):'';
+  $('dlg').showModal();if(isN)$('dnote').focus();else{$('dnum').focus();$('dnum').select()}
+}
+$('dform').addEventListener('submit',e=>{
+  const n=parseInt($('dnum').value,10),note=$('dnote').value.trim();
+  if(dmode?.a==='note'){setNote(dmode.id,note);dmode=null;return}
+  if(!dmode||isNaN(n)||n<0){e.preventDefault();return}
+  const {a,p}=dmode;dmode=null;
+  if(a==='dost')add(p,'dost',n,note);
+  else if(a==='kor')add(p,'kor',n-stock(p),note);
+});
+$('dcancel').addEventListener('click',()=>{dmode=null;$('dlg').close()});
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.edit){openDlg('note',null,b.dataset.edit);return}
+  if(b.dataset.a==='wyd'){const p=b.dataset.p,ni=$('n-'+p),qi=$('q-'+p),q=parseInt(qi.value,10);if(!(q>0)){qi.focus();toast('Wpisz liczbę sztuk');return}add(p,'wyd',-q,ni.value.trim()).then(ok=>{if(ok){ni.value='';qi.value=1}})}
+  else if(b.dataset.a)openDlg(b.dataset.a,b.dataset.p);
+  else if(b.dataset.del)del(b.dataset.del);
+});
+$('tundo').addEventListener('click',()=>{if(lastId){const id=lastId;lastId=null;$('toast').classList.remove('on');del(id)}});
+$('showall').addEventListener('click',()=>{showAll=true;render()});
+
+/* ---- logowanie ---- */
+$('lform').addEventListener('submit',async e=>{
+  e.preventDefault();$('lerr').textContent='';$('lbtn').disabled=true;
+  const {error}=await sb.auth.signInWithPassword({email:$('lemail').value.trim(),password:$('lpass').value});
+  $('lbtn').disabled=false;
+  if(error){$('lerr').textContent=/invalid/i.test(error.message)?'Nieprawidłowy e-mail lub hasło.':error.message;return}
+  $('lpass').value='';start();
+});
+$('logout').addEventListener('click',async()=>{if(chan)sb.removeChannel(chan);await sb.auth.signOut();moves=[];ready=false;showLogin()});
+sb.auth.getSession().then(({data:{session}})=>session?start():showLogin());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready)loadAll().catch(()=>{})});
+setInterval(render,60000);
+
+/* ---- eksport do Excela ---- */
+function loadX(){return window.XLSX?Promise.resolve():new Promise((r,j)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';s.onload=r;s.onerror=()=>j(new Error('nie wczytano biblioteki'));document.head.append(s)})}
+const pad=n=>String(n).padStart(2,'0');
+const fmt=t=>{const d=new Date(t);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+$('xls').addEventListener('click',async()=>{
+  const b=$('xls');if(b.disabled)return;
+  b.disabled=true;b.textContent='Przygotowuję…';
+  try{
+    await loadX();
+    const list=[...moves].sort((a,b)=>a.at-b.at);
+    const hist=list.map(m=>({Data:fmt(m.at),Produkt:P[m.p]?.name||m.p,Typ:T[m.t]||m.t,Zmiana:m.d|0,Notatka:m.note||''}));
+    const months={};
+    for(const m of list)if(m.t==='wyd'){const k=fmt(m.at).slice(0,7);months[k]??={};months[k][m.p]=(months[k][m.p]||0)-(m.d|0)}
+    const mon=Object.keys(months).sort().map(k=>Object.fromEntries([['Miesiąc',k],...Object.entries(P).map(([p,v])=>[v.name,months[k][p]||0])]));
+    const st=Object.entries(P).map(([p,v])=>({Produkt:v.name,'Stan (szt.)':stock(p),'Wydane łącznie':list.filter(m=>m.p===p&&m.t==='wyd').reduce((x,m)=>x-(m.d|0),0)}));
+    const X=window.XLSX,wb=X.utils.book_new();
+    const w1=X.utils.json_to_sheet(hist.length?hist:[{Data:'',Produkt:'',Typ:'',Zmiana:'',Notatka:''}]);w1['!cols']=[{wch:17},{wch:16},{wch:14},{wch:8},{wch:44}];
+    const w2=X.utils.json_to_sheet(mon.length?mon:[{'Miesiąc':''}]);w2['!cols']=[{wch:10},{wch:16},{wch:16}];
+    const w3=X.utils.json_to_sheet(st);w3['!cols']=[{wch:16},{wch:12},{wch:16}];
+    X.utils.book_append_sheet(wb,w1,'Historia');X.utils.book_append_sheet(wb,w2,'Wydania miesięcznie');X.utils.book_append_sheet(wb,w3,'Stan');
+    const d=new Date();
+    X.writeFile(wb,`magazyn-kolagenow-${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.xlsx`);
+  }catch(e){toast('Eksport nieudany: '+(e?.message||'błąd'))}
+  finally{b.disabled=false;b.textContent='Eksport do Excela'}
+});
+
+/* ---- instalacja (PWA) ---- */
+let installEvt=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('inst').hidden=false});
+$('inst').addEventListener('click',async()=>{if(!installEvt)return;installEvt.prompt();await installEvt.userChoice;installEvt=null;$('inst').hidden=true});
+addEventListener('appinstalled',()=>{$('inst').hidden=true;toast('Aplikacja zainstalowana')});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
